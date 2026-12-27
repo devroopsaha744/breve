@@ -104,6 +104,17 @@ final class AppModel {
         if accessibility { keys.start() } else { keys.stop() }
     }
 
+    /// Shows the system prompts one after the other, so setup doesn't depend on finding our window.
+    func askForPermissions() {
+        Task {
+            if AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined {
+                _ = await AVCaptureDevice.requestAccess(for: .audio)
+            }
+            _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
+            refreshPermissions()
+        }
+    }
+
     func requestMicrophone() {
         if AVCaptureDevice.authorizationStatus(for: .audio) == .notDetermined {
             Task {
