@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breve: hold a key, talk, let go</title>
+<meta name="description" content="Open-source dictation for Mac. Small open speech models, running entirely on your computer.">
+<meta property="og:title" content="Breve">
+<meta property="og:description" content="Hold a key, talk, let go. Open-source dictation that runs on your Mac.">
+<meta property="og:image" content="https://devroopsaha744.github.io/breve/icon.png">
+<link rel="icon" href="icon.png">
+<style>
+  :root { --bg:#e9ecef; --ink:#111315; --soft:#555d65; --line:#c9cfd5; --key:#f8f9fa; color-scheme:light dark }
+  @media (prefers-color-scheme:dark) { :root { --bg:#111315; --ink:#eef0f2; --soft:#9aa3ab; --line:#2f353a; --key:#1c2023 } }
+  * { box-sizing:border-box; margin:0 }
+  body { background:var(--bg); color:var(--ink); font:17px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif; -webkit-font-smoothing:antialiased }
+  a { color:inherit; text-underline-offset:3px }
+  :focus-visible { outline:2px solid var(--ink); outline-offset:4px; border-radius:6px }
+  .wrap { max-width:1000px; margin:0 auto; padding:0 24px }
+  header { display:flex; justify-content:space-between; align-items:center; padding-block:24px }
+  header b { font-size:19px; letter-spacing:-.01em }
+  .hero { display:flex; flex-direction:column; align-items:center; text-align:center; padding-block:4vh 88px }
+  #curve { width:min(150px,40vw); overflow:visible; display:block; touch-action:none }
+  #curve path { fill:none; stroke:var(--ink); stroke-width:20; stroke-linecap:round }
+  h1 { font-size:clamp(40px,7.2vw,76px); line-height:1.02; letter-spacing:-.045em; font-weight:650; margin-top:20px; text-wrap:balance }
+  .lede { color:var(--soft); font-size:19px; max-width:33em; margin-top:20px; text-wrap:pretty }
+  .get { display:inline-block; margin-top:30px; background:var(--ink); color:var(--bg); padding:13px 26px; border-radius:99px; font-weight:600; text-decoration:none }
+  .get:hover { opacity:.86 }
+  .note { font-size:14px; color:var(--soft); margin-top:12px }
+  .demo { width:100%; max-width:640px; margin-top:64px }
+  #field { min-height:92px; text-align:left; padding:18px 20px; border:1px solid var(--line); border-radius:14px; background:var(--key) }
+  #field.empty { color:var(--soft) }
+  #hold { font:inherit; font-weight:600; color:var(--ink); background:var(--key); border:1px solid var(--line); border-bottom-width:4px; border-radius:11px; padding:11px 26px; margin-top:18px; cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:none }
+  #hold.down { border-bottom-width:1px; transform:translateY(3px) }
+  section { border-top:1px solid var(--line); padding-block:64px; display:grid; grid-template-columns:1fr 2fr; gap:32px }
+  h2 { font-size:27px; line-height:1.15; letter-spacing:-.025em; font-weight:650; text-wrap:balance }
+  dl { display:grid; gap:26px } dt { font-weight:600 } dd, section p { color:var(--soft) } section p + p { margin-top:14px }
+  .scroll { overflow-x:auto }
+  table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums }
+  th, td { text-align:left; padding:13px 18px 13px 0; border-bottom:1px solid var(--line); vertical-align:top }
+  thead th { font-size:14px; font-weight:500; color:var(--soft); padding-top:0 } tbody th { font-weight:600 } td { color:var(--soft) }
+  td:nth-child(2) { white-space:nowrap }
+  kbd { font:inherit; font-size:15px; font-weight:600; color:var(--ink); background:var(--key); border:1px solid var(--line); border-bottom-width:2px; border-radius:6px; padding:1px 8px; white-space:nowrap }
+  ol { padding-left:1.2em; color:var(--soft); display:grid; gap:12px } strong { color:var(--ink); font-weight:600 }
+  footer { border-top:1px solid var(--line); padding-block:28px 48px; color:var(--soft); font-size:15px }
+  @media (max-width:720px) { section { grid-template-columns:1fr; gap:22px; padding-block:48px } }
+</style>
+</head>
+<body>
+<header class="wrap"><b>Breve</b><a href="https://github.com/devroopsaha744/breve">GitHub</a></header>
+<main>
+  <div class="wrap hero">
+    <svg id="curve" viewBox="0 0 440 170" aria-hidden="true"><path d="M30 60C100 100 340 100 410 60"/></svg>
+    <h1>Hold a key, talk, let&nbsp;go.</h1>
+    <p class="lede">Your words land wherever you were typing. Breve is open-source dictation for Mac, using small open speech models that run on your own computer.</p>
+    <a class="get" href="https://github.com/devroopsaha744/breve/releases/latest/download/Breve.dmg">Download for Mac</a>
+    <p class="note">Free. Apple silicon, macOS 15 or later.</p>
+    <div class="demo">
+      <div id="field" class="empty" aria-live="polite">Hold the button to see an example.</div>
+      <button id="hold" type="button">Hold to talk</button>
+      <p class="note">A canned example. This page doesn’t use your microphone.</p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section>
+      <h2>Your keys, your choice</h2>
+      <dl>
+        <div><dt>Push to talk <kbd>Right ⌥</kbd></dt><dd>Hold while you speak. Let go and the text is pasted.</dd></div>
+        <div><dt>Hands-free <kbd>⌥ ⇧ Space</kbd></dt><dd>Press once to start and again to paste, for longer thoughts.</dd></div>
+        <div><dt>Discard <kbd>Esc</kbd></dt><dd>Changed your mind? Nothing gets typed.</dd></div>
+        <div><dt>Change them in settings</dt><dd>Click a shortcut and press what you’d rather use: a single modifier, a combination or a function key.</dd></div>
+      </dl>
+    </section>
+    <section>
+      <h2>Light, open models</h2>
+      <div>
+        <div class="scroll"><table>
+          <thead><tr><th>Model</th><th>Size</th><th>Best for</th></tr></thead>
+          <tbody>
+            <tr><th>Bark 3.0 Clean</th><td>430 MB</td><td>English dictation. It leaves out ums, repeats and false starts.</td></tr>
+            <tr><th>Parakeet Redux</th><td>220 MB</td><td>The smallest download, in 25 European languages.</td></tr>
+            <tr><th>Parakeet Ultra</th><td>630 MB</td><td>The best accuracy, in 25 European languages.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
+    <section>
+      <h2>Nothing leaves your Mac</h2>
+      <div>
+        <p>Breve goes online once, to download the model you pick. After that it works on a plane. Recordings stay in memory and are gone as soon as they’re text.</p>
+        <p>There’s no account and no tracking, and you can <a href="https://github.com/devroopsaha744/breve">read every line of the code</a>.</p>
+      </div>
+    </section>
+    <section>
+      <h2>Install</h2>
+      <ol>
+        <li>Open the download and drag Breve to Applications.</li>
+        <li>Open Breve. It isn’t notarized by Apple, so macOS will block it the first time. In <strong>System Settings → Privacy &amp; Security</strong>, scroll down and click <strong>Open Anyway</strong>.</li>
+        <li>Allow the microphone and Accessibility, then download a model.</li>
+      </ol>
+    </section>
+  </div>
+</main>
+<footer class="wrap">MIT licensed. Not affiliated with Wispr. A breve (˘) marks a short sound.</footer>
+<script>
+  const path = document.querySelector('#curve path'), hold = document.getElementById('hold'), field = document.getElementById('field');
+  const text = 'Let’s move the review to Friday afternoon, and send Priya the new budget before then.';
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let down = false, depth = .3, frame = 0, since = 0;
+  function draw(time) {
+    const voice = still ? .8 : .5 + .3 * Math.sin(time / 90) * Math.sin(time / 237) + .2 * Math.sin(time / 51);
+    depth += ((down ? voice : .3) - depth) * .22;
+    const y = 85 - depth * 55, d = y + depth * 147;
+    path.setAttribute('d', `M30 ${y}C106 ${d} 334 ${d} 410 ${y}`);
+    frame = down || Math.abs(depth - .3) > .002 ? requestAnimationFrame(draw) : 0;
+  }
+  function press() {
+    if (down) return;
+    down = true; since = performance.now(); hold.classList.add('down');
+    hold.textContent = 'Listening…'; field.className = 'empty'; field.textContent = '“Um, let’s move the, the review to Friday afternoon, and uh, send Priya the new budget before then.”';
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+  function release() {
+    if (!down) return;
+    down = false; hold.classList.remove('down'); hold.textContent = 'Hold to talk';
+    const quick = performance.now() - since < 500;
+    field.className = quick ? 'empty' : ''; field.textContent = quick ? 'Hold a little longer, then let go.' : text;
+  }
+  hold.addEventListener('pointerdown', e => { hold.setPointerCapture(e.pointerId); press(); });
+  hold.addEventListener('pointerup', release); hold.addEventListener('pointercancel', release); hold.addEventListener('blur', release);
+  hold.addEventListener('contextmenu', e => e.preventDefault());
+  hold.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(); } });
+  hold.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') release(); });
+  draw(0);
+</script>
+</body>
+</html>

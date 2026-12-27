@@ -1,0 +1,18 @@
+# Push a tag such as v0.1.0 to build and publish a release.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/build-app.sh "${GITHUB_REF_NAME#v}"
+      - run: cd dist && shasum -a 256 Breve.dmg > Breve.dmg.sha256
+      - run: gh release create "$GITHUB_REF_NAME" dist/Breve.dmg dist/Breve.dmg.sha256 --verify-tag --generate-notes --title "Breve ${GITHUB_REF_NAME#v}"
+        env:
+          GH_TOKEN: ${{ github.token }}
