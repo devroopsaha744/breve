@@ -25,7 +25,7 @@ enum Main {
         #endif
         let delegate = AppDelegate()
         app.delegate = delegate
-        app.setActivationPolicy(.accessory)
+        app.setActivationPolicy(.regular)
         app.run()
     }
 
@@ -143,20 +143,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         window?.orderFrontRegardless()
     }
 
-    /// Never visible for a menu bar app, but it makes ⌘C, ⌘V and ⌘W work in the settings window.
     private func installMainMenu() {
-        let main = NSMenu()
+        let app = NSMenu(title: "Breve")
+        app.addItem(withTitle: "About Breve", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        app.addItem(.separator())
+        add("Settings…", #selector(openSettings), key: ",", to: app)
+        app.addItem(.separator())
+        app.addItem(withTitle: "Hide Breve", action: #selector(NSApplication.hide), keyEquivalent: "h")
+        app.addItem(withTitle: "Quit Breve", action: #selector(NSApplication.terminate), keyEquivalent: "q")
+
         let edit = NSMenu(title: "Edit")
         edit.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
         edit.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "Z")
+        edit.addItem(.separator())
         edit.addItem(withTitle: "Cut", action: #selector(NSText.cut), keyEquivalent: "x")
         edit.addItem(withTitle: "Copy", action: #selector(NSText.copy), keyEquivalent: "c")
         edit.addItem(withTitle: "Paste", action: #selector(NSText.paste), keyEquivalent: "v")
         edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll), keyEquivalent: "a")
-        edit.addItem(withTitle: "Close", action: #selector(NSWindow.performClose), keyEquivalent: "w")
-        let item = NSMenuItem()
-        item.submenu = edit
-        main.addItem(item)
+
+        let window = NSMenu(title: "Window")
+        window.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize), keyEquivalent: "m")
+        window.addItem(withTitle: "Close", action: #selector(NSWindow.performClose), keyEquivalent: "w")
+
+        let main = NSMenu()
+        for menu in [app, edit, window] {
+            let item = NSMenuItem()
+            item.submenu = menu
+            main.addItem(item)
+        }
         NSApp.mainMenu = main
+        NSApp.windowsMenu = window
     }
 }
